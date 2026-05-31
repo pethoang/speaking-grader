@@ -1,6 +1,18 @@
 import { GoogleGenAI, Type } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+let aiClient: GoogleGenAI | null = null;
+
+function getAI(): GoogleGenAI {
+  if (!aiClient) {
+    const key = process.env.GEMINI_API_KEY;
+    if (!key) {
+      console.error("GEMINI_API_KEY is not defined. Please add it to your environment variables.");
+    }
+    // We pass the key even if undefined to prevent instantiation crash, or we can just initialize it
+    aiClient = new GoogleGenAI({ apiKey: key || 'MISSING_API_KEY' });
+  }
+  return aiClient;
+}
 
 export interface GradingResult {
   overallScore: number;
@@ -59,6 +71,7 @@ Ví dụ định dạng tệp JSON đầu ra (Sample JSON output):
 Hãy trả về kết quả theo cấu trúc JSON tương đương.`;
 
   try {
+    const ai = getAI();
     const response = await ai.models.generateContent({
       model: "gemini-3.1-pro-preview", // Use Pro for complex task like transcription + strict json grading
       contents: [
