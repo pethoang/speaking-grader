@@ -1,0 +1,6 @@
+{
+  "name": "Speaking Grader",
+  "description": "The tool will mark students' work.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
